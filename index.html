@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微分・積分 インタラクティブ教材</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --ink: #1a1814;
+    --ink2: #5a5750;
+    --ink3: #9a9590;
+    --rule: #d8d4cc;
+    --accent: #c84b1f;
+    --accent2: #1f6dc8;
+    --accent3: #1a8c52;
+    --accent-bg: #fdf0eb;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Noto Sans JP', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── ヘッダー ── */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .header-left {}
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    font-weight: 500;
+    margin-bottom: .3rem;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+  }
+  header h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .header-desc {
+    font-size: 13px;
+    color: var(--ink2);
+    max-width: 340px;
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  /* ── タブナビ ── */
+  nav {
+    display: flex;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: .85rem 1.6rem;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink3);
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  nav button:hover { color: var(--ink); }
+  nav button.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── セクション ── */
+  .section { display: none; }
+  .section.visible { display: block; animation: fadeUp .25s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  .section-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  /* ── タイポ ── */
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin-bottom: 1.5rem;
+    padding-bottom: .6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 2rem 0 .6rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: 11px;
+  }
+  p { color: var(--ink2); margin-bottom: .9rem; }
+  p strong { color: var(--ink); font-weight: 700; }
+
+  /* ── 数式ブロック ── */
+  .formula {
+    background: var(--ink);
+    color: #f0ede6;
+    font-family: var(--mono);
+    font-size: 1rem;
+    padding: 1rem 1.5rem;
+    border-radius: 4px;
+    margin: .8rem 0 1.2rem;
+    letter-spacing: .04em;
+    overflow-x: auto;
+  }
+  .formula span { color: var(--accent); }
+
+  /* ── コントロールエリア ── */
+  .controls-bar {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    align-items: flex-end;
+  }
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    flex: 1;
+    min-width: 160px;
+  }
+  .ctrl label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+  .ctrl label b {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    font-style: normal;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: .4rem;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* プリセットボタン */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.2rem;
+  }
+  .preset-btn {
+    background: var(--surface2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: .35rem .9rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .preset-btn:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+  .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── キャンバスエリア ── */
+  .canvas-wrap {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: .8rem;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  canvas { display: block; width: 100%; border-radius: 3px; cursor: crosshair; }
+
+  /* ── 統計バー ── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: .6rem;
+    margin-bottom: 1rem;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: .7rem 1rem;
+  }
+  .stat .lbl { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); margin-bottom: .15rem; }
+  .stat .val { font-size: 1.3rem; font-family: var(--mono); font-weight: 600; color: var(--ink); }
+
+  /* ── カード ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card.accent-left {
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* ── 凡例 ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 12px;
+    color: var(--ink2);
+  }
+  .legend-item { display: flex; align-items: center; gap: .4rem; }
+  .legend-dot { width: 10px; height: 3px; border-radius: 2px; }
+
+  /* ── クイズ ── */
+  .quiz-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1.2rem 1.5rem; margin-bottom: 1rem; }
+  .quiz-q { font-weight: 700; margin-bottom: .8rem; color: var(--ink); }
+  .opt { border: 1px solid var(--rule); border-radius: 4px; padding: .55rem 1rem; margin: .3rem 0; cursor: pointer; font-size: 14px; color: var(--ink2); transition: all .15s; }
+  .opt:hover { border-color: var(--accent2); color: var(--ink); }
+  .opt.correct { border-color: var(--accent3); background: #f0faf4; color: var(--accent3); font-weight: 500; }
+  .opt.wrong { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .quiz-fb { font-size: 13px; color: var(--ink2); margin-top: .7rem; min-height: 1.4rem; }
+
+  /* スコア */
+  .score-bar {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    margin-top: .4rem;
+    overflow: hidden;
+  }
+  .score-fill { height: 100%; background: var(--accent3); border-radius: 4px; transition: width .4s; }
+
+  /* ── リセットBtn ── */
+  .btn {
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    padding: .55rem 1.2rem;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .04em;
+    transition: opacity .15s;
+    margin-right: .5rem;
+  }
+  .btn:hover { opacity: .8; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); font-weight: 500; }
+
+  /* ── 区分求積アニメ ── */
+  #animBtn { background: var(--accent); color: #fff; }
+
+  /* ── 説明ボックス ── */
+  .explain-box {
+    background: var(--accent-bg);
+    border: 1px solid #f0c8b4;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    font-size: 13px;
+    color: var(--ink2);
+    margin-bottom: 1rem;
+  }
+  .explain-box strong { color: var(--accent); }
+
+  /* グリッドレイアウト */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── 関数入力 ── */
+  .fn-input-row { display: flex; gap: .5rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+  .fn-input {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: .5rem .9rem;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .fn-input:focus { border-color: var(--accent2); }
+  .fn-err { font-size: 12px; color: var(--accent); margin-top: .3rem; }
+
+  /* 目盛りラベル */
+  .axis-label { font-family: var(--mono); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="eyebrow">インタラクティブ教材</div>
+    <h1>微分と<em>積分</em><br>ビジュアライザー</h1>
+  </div>
+  <div class="header-desc">
+    グラフを触りながら、<br>
+    微分・積分の意味を体感して学ぶ。
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('concept')">① 概念</button>
+  <button onclick="showTab('diff')">② 微分・接線</button>
+  <button onclick="showTab('integral')">③ 積分・面積</button>
+  <button onclick="showTab('riemann')">④ 区分求積法</button>
+  <button onclick="showTab('custom')">⑤ 関数を入力</button>
+  <button onclick="showTab('quiz')">⑥ 確認クイズ</button>
+</nav>
+
+<!-- ① 概念 -->
+<div id="concept" class="section visible">
+<div class="section-inner">
+  <h2>微分と積分 — 何を求めているのか？</h2>
+
+  <div class="two-col">
+    <div class="card accent-left">
+      <h3>微分とは</h3>
+      <p><strong>「その瞬間の変化の速さ」</strong>を求める操作。</p>
+      <p>グラフ上の一点における<strong>接線の傾き</strong>が微分係数 f'(x) の値。</p>
+      <div class="formula"><span>f'(x)</span> = lim<sub>h→0</sub> [f(x+h) − f(x)] / h</div>
+      <p style="font-size:13px">スピードメーターの値が「微分」のイメージ。位置のグラフを微分すると速度になる。</p>
+    </div>
+    <div class="card accent-left" style="border-left-color: var(--accent2)">
+      <h3>積分とは</h3>
+      <p><strong>「グラフとx軸に挟まれた面積」</strong>を求める操作。</p>
+      <p>微分の逆演算でもあり、速度を積分すると<strong>移動距離</strong>が求まる。</p>
+      <div class="formula" style="border-left: none;"><span>∫<sub>a</sub><sup>b</sup></span> f(x) dx</div>
+      <p style="font-size:13px">走行距離メーターが「積分」のイメージ。速度グラフの面積が距離になる。</p>
+    </div>
+  </div>
+
+  <h3>微分と積分の関係（微分積分学の基本定理）</h3>
+  <div class="card">
+    <div class="formula">d/dx <span>∫<sub>a</sub><sup>x</sup></span> f(t) dt = f(x)</div>
+    <p>微分と積分は互いに逆の操作。積分した関数をもう一度微分すると元の関数に戻る。</p>
+  </div>
+
+  <h3>よく使う微分公式</h3>
+  <div class="two-col">
+    <div class="card">
+      <table style="width:100%; font-size:13px; border-collapse:collapse;">
+        <tr style="border-bottom:1px solid var(--rule)">
+          <th style="padding:.4rem;text-align:left;color:var(--ink3);font-weight:500">f(x)</th>
+          <th style="padding:.4rem;text-align:left;color:var(--ink3);font-weight:500">f'(x)</th>
+        </tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">xⁿ</td><td style="padding:.4rem;font-family:var(--mono)">n·xⁿ⁻¹</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">sin x</td><td style="padding:.4rem;font-family:var(--mono)">cos x</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">cos x</td><td style="padding:.4rem;font-family:var(--mono)">−sin x</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">eˣ</td><td style="padding:.4rem;font-family:var(--mono)">eˣ</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">ln x</td><td style="padding:.4rem;font-family:var(--mono)">1/x</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <table style="width:100%; font-size:13px; border-collapse:collapse;">
+        <tr style="border-bottom:1px solid var(--rule)">
+          <th style="padding:.4rem;text-align:left;color:var(--ink3);font-weight:500">f(x)</th>
+          <th style="padding:.4rem;text-align:left;color:var(--ink3);font-weight:500">∫f(x)dx</th>
+        </tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">xⁿ</td><td style="padding:.4rem;font-family:var(--mono)">xⁿ⁺¹/(n+1)+C</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">sin x</td><td style="padding:.4rem;font-family:var(--mono)">−cos x+C</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">cos x</td><td style="padding:.4rem;font-family:var(--mono)">sin x+C</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">eˣ</td><td style="padding:.4rem;font-family:var(--mono)">eˣ+C</td></tr>
+        <tr><td style="padding:.4rem;font-family:var(--mono)">1/x</td><td style="padding:.4rem;font-family:var(--mono)">ln|x|+C</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ② 微分・接線 -->
+<div id="diff" class="section">
+<div class="section-inner">
+  <h2>微分係数と接線 — グラフ上を動かしてみよう</h2>
+
+  <div class="explain-box">
+    <strong>操作方法：</strong> グラフ上にマウスを移動すると、その点における接線がリアルタイムで描画されます。接線の傾きが微分係数 f'(x) の値です。
+  </div>
+
+  <div class="presets" id="diffPresets">
+    <button class="preset-btn active" onclick="setDiffFn('x*x', this)">x²</button>
+    <button class="preset-btn" onclick="setDiffFn('x*x*x', this)">x³</button>
+    <button class="preset-btn" onclick="setDiffFn('Math.sin(x)', this)">sin x</button>
+    <button class="preset-btn" onclick="setDiffFn('Math.cos(x)', this)">cos x</button>
+    <button class="preset-btn" onclick="setDiffFn('Math.exp(x)', this)">eˣ</button>
+    <button class="preset-btn" onclick="setDiffFn('Math.log(Math.abs(x)+0.001)', this)">ln|x|</button>
+    <button class="preset-btn" onclick="setDiffFn('x*x - 2*x + 1', this)">x²−2x+1</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent2);width:24px"></div> f(x)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent);width:24px"></div> 接線</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--ink3);width:24px;height:1px;border-top:1px dashed var(--ink3)"></div> 微分係数の表示</div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="diffCanvas" height="320" onmousemove="diffMouseMove(event)" onmouseleave="diffMouseLeave()"></canvas>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="lbl">x の値</div><div class="val" id="dX">—</div></div>
+    <div class="stat"><div class="lbl">f(x)</div><div class="val" id="dFx">—</div></div>
+    <div class="stat"><div class="lbl">f'(x)（接線の傾き）</div><div class="val" id="dDfx" style="color:var(--accent)">—</div></div>
+    <div class="stat"><div class="lbl">接線の式</div><div class="val" id="dTangent" style="font-size:.85rem">—</div></div>
+  </div>
+
+  <div class="card">
+    <p style="font-size:13px"><strong>接線の傾きが正</strong> → そこで f(x) は増加中。<br>
+    <strong>傾きが負</strong> → 減少中。<strong>傾きが 0</strong> → 極値（山・谷のてっぺん）。</p>
+  </div>
+</div>
+</div>
+
+<!-- ③ 積分・面積 -->
+<div id="integral" class="section">
+<div class="section-inner">
+  <h2>定積分 — 塗りつぶした面積を求める</h2>
+
+  <div class="explain-box">
+    <strong>操作方法：</strong> スライダーで積分範囲 [a, b] を変えると、面積（定積分の値）がリアルタイムで計算されます。
+  </div>
+
+  <div class="presets" id="intPresets">
+    <button class="preset-btn active" onclick="setIntFn('x*x', this)">x²</button>
+    <button class="preset-btn" onclick="setIntFn('Math.sin(x)', this)">sin x</button>
+    <button class="preset-btn" onclick="setIntFn('Math.cos(x)', this)">cos x</button>
+    <button class="preset-btn" onclick="setIntFn('x*x*x - x', this)">x³−x</button>
+    <button class="preset-btn" onclick="setIntFn('Math.exp(-x*x/2)', this)">e^(−x²/2)</button>
+    <button class="preset-btn" onclick="setIntFn('2*x + 1', this)">2x+1</button>
+  </div>
+
+  <div class="controls-bar">
+    <div class="ctrl">
+      <label>下限 a <b id="aVal">−2</b></label>
+      <input type="range" id="aSlider" min="-5" max="4" step="0.1" value="-2" oninput="updateIntegral()">
+    </div>
+    <div class="ctrl">
+      <label>上限 b <b id="bVal">2</b></label>
+      <input type="range" id="bSlider" min="-4" max="5" step="0.1" value="2" oninput="updateIntegral()">
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent2);width:24px"></div> f(x)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(31,109,200,.25);width:24px;height:12px;border-radius:2px"></div> 正の面積</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(200,75,31,.25);width:24px;height:12px;border-radius:2px"></div> 負の面積（x軸の下）</div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="intCanvas" height="320"></canvas>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="lbl">積分範囲</div><div class="val" id="iRange">—</div></div>
+    <div class="stat"><div class="lbl">定積分の値</div><div class="val" id="iValue" style="color:var(--accent2)">—</div></div>
+    <div class="stat"><div class="lbl">正の面積</div><div class="val" id="iPos" style="color:var(--accent3)">—</div></div>
+    <div class="stat"><div class="lbl">負の面積</div><div class="val" id="iNeg" style="color:var(--accent)">—</div></div>
+  </div>
+
+  <div class="card">
+    <p style="font-size:13px">x軸の<strong>上の面積は正</strong>、<strong>下の面積は負</strong>として足し合わせたものが定積分の値。<br>
+    「正の面積」と「負の面積」が相殺される場合があるので注意！</p>
+  </div>
+</div>
+</div>
+
+<!-- ④ 区分求積法 -->
+<div id="riemann" class="section">
+<div class="section-inner">
+  <h2>区分求積法 — 短冊で面積を近似する</h2>
+
+  <div class="explain-box">
+    <strong>直感：</strong> 積分は「無限に細い短冊の面積の合計」として定義されます。短冊の数を増やすほど真の面積に近づきます。
+  </div>
+
+  <div class="presets" id="riemannPresets">
+    <button class="preset-btn active" onclick="setRieFn('x*x', this)">x²</button>
+    <button class="preset-btn" onclick="setRieFn('Math.sin(x)', this)">sin x</button>
+    <button class="preset-btn" onclick="setRieFn('Math.exp(-x*x/2)', this)">e^(−x²/2)</button>
+    <button class="preset-btn" onclick="setRieFn('x*x*x - 2*x', this)">x³−2x</button>
+  </div>
+
+  <div class="controls-bar">
+    <div class="ctrl">
+      <label>短冊の数 n <b id="nVal">8</b></label>
+      <input type="range" id="nSlider" min="2" max="200" step="1" value="8" oninput="updateRiemann()">
+    </div>
+    <div class="ctrl">
+      <label>下限 a <b id="raVal">0</b></label>
+      <input type="range" id="raSlider" min="-3" max="2" step="0.1" value="0" oninput="updateRiemann()">
+    </div>
+    <div class="ctrl">
+      <label>上限 b <b id="rbVal">3</b></label>
+      <input type="range" id="rbSlider" min="-2" max="4" step="0.1" value="3" oninput="updateRiemann()">
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="riemannCanvas" height="300"></canvas>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="lbl">短冊の数 n</div><div class="val" id="rN">—</div></div>
+    <div class="stat"><div class="lbl">リーマン和（近似値）</div><div class="val" id="rApprox" style="color:var(--accent)">—</div></div>
+    <div class="stat"><div class="lbl">真の面積（数値積分）</div><div class="val" id="rTrue" style="color:var(--accent2)">—</div></div>
+    <div class="stat"><div class="lbl">誤差</div><div class="val" id="rError" style="color:var(--ink3)">—</div></div>
+  </div>
+
+  <div class="card">
+    <p style="font-size:13px; margin-bottom:.4rem"><strong>誤差の変化を観察してみよう：</strong></p>
+    <p style="font-size:13px">n = 8 のとき誤差が大きい → n = 100 にすると急激に減少。n が 2倍になると誤差は約 1/4 になる（誤差は n² に反比例）。</p>
+  </div>
+</div>
+</div>
+
+<!-- ⑤ 関数入力 -->
+<div id="custom" class="section">
+<div class="section-inner">
+  <h2>自分で関数を入力して微分・積分を調べる</h2>
+
+  <div class="fn-input-row">
+    <span style="font-family:var(--mono);font-size:1rem;color:var(--ink2)">f(x) =</span>
+    <input class="fn-input" id="customFn" placeholder="x*x - 3*x + 2" value="x*x - 3*x + 2" oninput="updateCustom()">
+    <button class="btn" onclick="updateCustom()">描画</button>
+  </div>
+  <div class="fn-err" id="fnErr"></div>
+
+  <div style="font-size:12px;color:var(--ink3);margin-bottom:1rem;font-family:var(--mono)">
+    使える表記: Math.sin(x) / Math.cos(x) / Math.exp(x) / Math.log(x) / Math.abs(x) / Math.sqrt(x) / x**3 (累乗)
+  </div>
+
+  <div class="controls-bar">
+    <div class="ctrl">
+      <label>表示範囲 x: <b id="cxMin">−5</b> 〜 <b id="cxMax">5</b></label>
+      <input type="range" id="cxSlider" min="2" max="15" step="0.5" value="5" oninput="updateCustom()">
+    </div>
+    <div class="ctrl">
+      <label>積分下限 a <b id="caVal">−2</b></label>
+      <input type="range" id="caSlider" min="-10" max="9" step="0.1" value="-2" oninput="updateCustom()">
+    </div>
+    <div class="ctrl">
+      <label>積分上限 b <b id="cbVal">2</b></label>
+      <input type="range" id="cbSlider" min="-9" max="10" step="0.1" value="2" oninput="updateCustom()">
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="customCanvas" height="320" onmousemove="customMouseMove(event)" onmouseleave="customMouseLeave()"></canvas>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="lbl">x</div><div class="val" id="cX">—</div></div>
+    <div class="stat"><div class="lbl">f(x)</div><div class="val" id="cFx">—</div></div>
+    <div class="stat"><div class="lbl">f'(x)</div><div class="val" id="cDfx" style="color:var(--accent)">—</div></div>
+    <div class="stat"><div class="lbl">∫f(x)dx [a,b]</div><div class="val" id="cInt" style="color:var(--accent2)">—</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ⑥ クイズ -->
+<div id="quiz" class="section">
+<div class="section-inner">
+  <h2>確認クイズ</h2>
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+    <div style="flex:1">
+      <div style="font-size:13px;color:var(--ink2);margin-bottom:.3rem">スコア: <b id="scoreText">0 / 0</b></div>
+      <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+    </div>
+    <button class="btn ghost" onclick="resetQuiz()">リセット</button>
+  </div>
+  <div id="quizCont"></div>
+</div>
+</div>
+
+<script>
+// ── ユーティリティ ────────────────────────────
+function safe(fn, x) {
+  try { const v = fn(x); return isFinite(v) ? v : NaN; } catch(e) { return NaN; }
+}
+function makeFn(expr) {
+  return new Function('x', `'use strict'; return (${expr});`);
+}
+function numIntegral(fn, a, b, n=2000) {
+  const dx=(b-a)/n; let s=0;
+  for(let i=0;i<n;i++) { const x=a+(i+.5)*dx; const v=safe(fn,x); if(!isNaN(v)) s+=v*dx; }
+  return s;
+}
+function derivative(fn, x, h=1e-5) {
+  return (safe(fn,x+h)-safe(fn,x-h))/(2*h);
+}
+
+// ── 描画ユーティリティ ────────────────────────
+function setupCanvas(canvas) {
+  const W=canvas.offsetWidth; canvas.width=W; return { W, H:canvas.height, ctx:canvas.getContext('2d') };
+}
+
+function drawGrid(ctx, W, H, xMin, xMax, yMin, yMax, pad) {
+  const pw=W-pad*2, ph=H-pad*2;
+  const toX=v=>pad+(v-xMin)/(xMax-xMin)*pw;
+  const toY=v=>pad+ph-(v-yMin)/(yMax-yMin)*ph;
+
+  ctx.strokeStyle='#e8e4dc'; ctx.lineWidth=0.5;
+  const xStep = (xMax-xMin)/10;
+  for(let x=Math.ceil(xMin);x<=xMax;x+=Math.max(1,Math.round(xStep))) {
+    ctx.beginPath(); ctx.moveTo(toX(x),pad); ctx.lineTo(toX(x),H-pad); ctx.stroke();
+  }
+  const yStep=(yMax-yMin)/8;
+  for(let y=Math.ceil(yMin/yStep)*yStep;y<=yMax;y+=yStep) {
+    ctx.beginPath(); ctx.moveTo(pad,toY(y)); ctx.lineTo(W-pad,toY(y)); ctx.stroke();
+  }
+
+  // 軸
+  ctx.strokeStyle='#bbb8b0'; ctx.lineWidth=1;
+  if(yMin<=0&&yMax>=0) { ctx.beginPath(); ctx.moveTo(pad,toY(0)); ctx.lineTo(W-pad,toY(0)); ctx.stroke(); }
+  if(xMin<=0&&xMax>=0) { ctx.beginPath(); ctx.moveTo(toX(0),pad); ctx.lineTo(toX(0),H-pad); ctx.stroke(); }
+
+  // 軸ラベル
+  ctx.fillStyle='#9a9590'; ctx.font='10px JetBrains Mono,monospace'; ctx.textAlign='center';
+  for(let x=Math.ceil(xMin);x<=xMax;x+=Math.max(1,Math.round(xStep))) {
+    if(Math.abs(x)<0.001) continue;
+    ctx.fillText(x, toX(x), H-pad+14);
+  }
+  ctx.textAlign='right';
+  for(let y=Math.ceil(yMin/yStep)*yStep;y<=yMax;y+=yStep) {
+    if(Math.abs(y)<0.001) continue;
+    ctx.fillText(y.toFixed(1), pad-4, toY(y)+4);
+  }
+
+  return { toX, toY };
+}
+
+function drawCurve(ctx, fn, xMin, xMax, toX, toY, color, lw=2) {
+  ctx.strokeStyle=color; ctx.lineWidth=lw;
+  ctx.beginPath(); let first=true;
+  for(let x=xMin;x<=xMax;x+=(xMax-xMin)/600) {
+    const y=safe(fn,x);
+    if(isNaN(y)) { first=true; continue; }
+    const px=toX(x), py=toY(y);
+    first?(ctx.moveTo(px,py),first=false):ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+}
+
+function getYRange(fn, xMin, xMax) {
+  let mn=Infinity, mx=-Infinity;
+  for(let x=xMin;x<=xMax;x+=(xMax-xMin)/200) {
+    const y=safe(fn,x); if(isNaN(y)) continue;
+    mn=Math.min(mn,y); mx=Math.max(mx,y);
+  }
+  if(!isFinite(mn)) { mn=-5; mx=5; }
+  const pad=(mx-mn)*0.2||1;
+  return [mn-pad, mx+pad];
+}
+
+// ── タブ ────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('visible');
+  event.target.classList.add('active');
+  requestAnimationFrame(()=>{
+    if(id==='diff') drawDiff();
+    if(id==='integral') updateIntegral();
+    if(id==='riemann') updateRiemann();
+    if(id==='custom') updateCustom();
+  });
+}
+
+// ── ② 微分 ──────────────────────────────────
+let diffFnStr = 'x*x';
+let diffFn = x=>x*x;
+let diffMouseX = null;
+
+function setDiffFn(str, btn) {
+  diffFnStr=str; diffFn=makeFn(str);
+  document.querySelectorAll('#diffPresets .preset-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  diffMouseX=null; drawDiff();
+}
+
+function drawDiff(mx=null) {
+  const canvas=document.getElementById('diffCanvas');
+  const {W,H,ctx}=setupCanvas(canvas);
+  const pad=40, xMin=-4, xMax=4;
+  const [yMin,yMax]=getYRange(diffFn,xMin,xMax);
+  ctx.clearRect(0,0,W,H);
+  const {toX,toY}=drawGrid(ctx,W,H,xMin,xMax,yMin,yMax,pad);
+  drawCurve(ctx,diffFn,xMin,xMax,toX,toY,'#1f6dc8');
+
+  if(mx!==null) {
+    const x=mx;
+    const fx=safe(diffFn,x);
+    const dfx=derivative(diffFn,x);
+    if(!isNaN(fx)&&!isNaN(dfx)) {
+      // 接線
+      const tlen=1.5;
+      const tx0=x-tlen, ty0=fx+dfx*(tx0-x);
+      const tx1=x+tlen, ty1=fx+dfx*(tx1-x);
+      ctx.strokeStyle='#c84b1f'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(toX(tx0),toY(ty0)); ctx.lineTo(toX(tx1),toY(ty1)); ctx.stroke();
+
+      // 点
+      ctx.fillStyle='#c84b1f';
+      ctx.beginPath(); ctx.arc(toX(x),toY(fx),5,0,Math.PI*2); ctx.fill();
+
+      // 垂線
+      ctx.strokeStyle='#c84b1f44'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(toX(x),toY(fx)); ctx.lineTo(toX(x),toY(yMin)); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 傾きラベル
+      ctx.fillStyle='#c84b1f'; ctx.font='bold 12px JetBrains Mono,monospace'; ctx.textAlign='left';
+      ctx.fillText(`f'(x)=${dfx.toFixed(3)}`, toX(x)+8, toY(fx)-8);
+
+      // 統計
+      document.getElementById('dX').textContent=x.toFixed(3);
+      document.getElementById('dFx').textContent=fx.toFixed(3);
+      document.getElementById('dDfx').textContent=dfx.toFixed(3);
+      const b=fx-dfx*x;
+      document.getElementById('dTangent').textContent=`y=${dfx.toFixed(2)}x${b>=0?'+':''}${b.toFixed(2)}`;
+    }
+  }
+}
+
+function diffMouseMove(e) {
+  const canvas=document.getElementById('diffCanvas');
+  const rect=canvas.getBoundingClientRect();
+  const pad=40, xMin=-4, xMax=4;
+  const px=(e.clientX-rect.left)/rect.width*canvas.width;
+  const x=xMin+(px-pad)/(canvas.width-pad*2)*(xMax-xMin);
+  diffMouseX=x;
+  drawDiff(x);
+}
+function diffMouseLeave() {
+  diffMouseX=null; drawDiff();
+  ['dX','dFx','dDfx','dTangent'].forEach(id=>document.getElementById(id).textContent='—');
+}
+
+// ── ③ 積分 ──────────────────────────────────
+let intFnStr='x*x', intFn=x=>x*x;
+
+function setIntFn(str, btn) {
+  intFnStr=str; intFn=makeFn(str);
+  document.querySelectorAll('#intPresets .preset-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateIntegral();
+}
+
+function updateIntegral() {
+  let a=+document.getElementById('aSlider').value;
+  let b=+document.getElementById('bSlider').value;
+  if(a>b){[a,b]=[b,a];}
+  document.getElementById('aVal').textContent=a.toFixed(1);
+  document.getElementById('bVal').textContent=b.toFixed(1);
+
+  const canvas=document.getElementById('intCanvas');
+  const {W,H,ctx}=setupCanvas(canvas);
+  const pad=40, xMin=-5, xMax=5;
+  const [yMin,yMax]=getYRange(intFn,xMin,xMax);
+  ctx.clearRect(0,0,W,H);
+  const {toX,toY}=drawGrid(ctx,W,H,xMin,xMax,yMin,yMax,pad);
+
+  // 面積塗り
+  const steps=1000, dx=(b-a)/steps;
+  let pos=0, neg=0;
+  ctx.beginPath(); ctx.moveTo(toX(a),toY(0));
+  for(let i=0;i<=steps;i++){
+    const x=a+i*dx, y=safe(intFn,x);
+    if(isNaN(y)){ctx.moveTo(toX(x),toY(0));continue;}
+    ctx.lineTo(toX(x),toY(y));
+    if(y>0) pos+=y*dx; else neg+=y*dx;
+  }
+  ctx.lineTo(toX(b),toY(0)); ctx.closePath();
+  ctx.fillStyle='rgba(31,109,200,0.18)'; ctx.fill();
+
+  // 負の部分を再塗り
+  ctx.beginPath(); ctx.moveTo(toX(a),toY(0));
+  for(let i=0;i<=steps;i++){
+    const x=a+i*dx, y=safe(intFn,x);
+    if(isNaN(y)||y>=0){ctx.moveTo(toX(x),toY(0));continue;}
+    ctx.lineTo(toX(x),toY(y));
+  }
+  ctx.lineTo(toX(b),toY(0)); ctx.closePath();
+  ctx.fillStyle='rgba(200,75,31,0.18)'; ctx.fill();
+
+  drawCurve(ctx,intFn,xMin,xMax,toX,toY,'#1f6dc8');
+
+  // a,b 境界線
+  [a,b].forEach(v=>{
+    ctx.strokeStyle='#c84b1f'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(toX(v),pad); ctx.lineTo(toX(v),H-pad); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#c84b1f'; ctx.font='bold 11px JetBrains Mono,monospace'; ctx.textAlign='center';
+    ctx.fillText(v===a?'a':'b', toX(v), H-pad+14);
+  });
+
+  const total=numIntegral(intFn,a,b);
+  document.getElementById('iRange').textContent=`[${a.toFixed(1)}, ${b.toFixed(1)}]`;
+  document.getElementById('iValue').textContent=total.toFixed(4);
+  document.getElementById('iPos').textContent=(+pos).toFixed(4);
+  document.getElementById('iNeg').textContent=(+neg).toFixed(4);
+}
+
+// ── ④ 区分求積法 ────────────────────────────
+let rieFnStr='x*x', rieFn=x=>x*x;
+
+function setRieFn(str,btn){
+  rieFnStr=str; rieFn=makeFn(str);
+  document.querySelectorAll('#riemannPresets .preset-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateRiemann();
+}
+
+function updateRiemann(){
+  const n=+document.getElementById('nSlider').value;
+  let a=+document.getElementById('raSlider').value;
+  let b=+document.getElementById('rbSlider').value;
+  if(a>=b){b=a+0.1;}
+  document.getElementById('nVal').textContent=n;
+  document.getElementById('raVal').textContent=a.toFixed(1);
+  document.getElementById('rbVal').textContent=b.toFixed(1);
+
+  const canvas=document.getElementById('riemannCanvas');
+  const {W,H,ctx}=setupCanvas(canvas);
+  const pad=40;
+  const xMin=a-0.5, xMax=b+0.5;
+  const [yMin,yMax]=getYRange(rieFn,a,b);
+  ctx.clearRect(0,0,W,H);
+  const {toX,toY}=drawGrid(ctx,W,H,xMin,xMax,yMin,yMax,pad);
+
+  const dx=(b-a)/n;
+  let riemann=0;
+  for(let i=0;i<n;i++){
+    const x=a+(i+.5)*dx; // 中点則
+    const y=safe(rieFn,x); if(isNaN(y)) continue;
+    riemann+=y*dx;
+    const bx=toX(a+i*dx), bx2=toX(a+(i+1)*dx);
+    const by=toY(y), by0=toY(0);
+    ctx.fillStyle=y>=0?'rgba(31,109,200,0.25)':'rgba(200,75,31,0.25)';
+    ctx.fillRect(bx,Math.min(by,by0),bx2-bx,Math.abs(by-by0));
+    ctx.strokeStyle=y>=0?'rgba(31,109,200,0.6)':'rgba(200,75,31,0.6)';
+    ctx.lineWidth=0.5;
+    ctx.strokeRect(bx,Math.min(by,by0),bx2-bx,Math.abs(by-by0));
+  }
+
+  drawCurve(ctx,rieFn,xMin,xMax,toX,toY,'#1a1814',2.5);
+
+  const trueVal=numIntegral(rieFn,a,b);
+  const err=Math.abs(riemann-trueVal);
+  document.getElementById('rN').textContent=n;
+  document.getElementById('rApprox').textContent=riemann.toFixed(4);
+  document.getElementById('rTrue').textContent=trueVal.toFixed(4);
+  document.getElementById('rError').textContent=err.toFixed(4);
+}
+
+// ── ⑤ カスタム ──────────────────────────────
+let customFn=makeFn('x*x - 3*x + 2');
+let customMouseX=null;
+
+function updateCustom(){
+  const expr=document.getElementById('customFn').value.trim();
+  const errEl=document.getElementById('fnErr');
+  try {
+    customFn=makeFn(expr);
+    safe(customFn,0); // テスト実行
+    errEl.textContent='';
+  } catch(e) {
+    errEl.textContent='構文エラー：'+e.message;
+    return;
+  }
+  const xRange=+document.getElementById('cxSlider').value;
+  document.getElementById('cxMin').textContent=(-xRange).toFixed(0);
+  document.getElementById('cxMax').textContent=xRange.toFixed(0);
+  const a=+document.getElementById('caSlider').value;
+  const b=+document.getElementById('cbSlider').value;
+  document.getElementById('caVal').textContent=a.toFixed(1);
+  document.getElementById('cbVal').textContent=b.toFixed(1);
+
+  drawCustomFull(customMouseX, xRange, a, b);
+  const intVal=numIntegral(customFn,Math.min(a,b),Math.max(a,b));
+  document.getElementById('cInt').textContent=intVal.toFixed(4);
+}
+
+function drawCustomFull(mx, xRange, a, b){
+  const canvas=document.getElementById('customCanvas');
+  const {W,H,ctx}=setupCanvas(canvas);
+  const pad=40, xMin=-xRange, xMax=xRange;
+  const [yMin,yMax]=getYRange(customFn,xMin,xMax);
+  ctx.clearRect(0,0,W,H);
+  const {toX,toY}=drawGrid(ctx,W,H,xMin,xMax,yMin,yMax,pad);
+
+  // 積分の塗り
+  const ar=Math.min(a,b), br=Math.max(a,b);
+  if(ar<br){
+    const steps=600,dx=(br-ar)/steps;
+    ctx.beginPath(); ctx.moveTo(toX(ar),toY(0));
+    for(let i=0;i<=steps;i++){
+      const x=ar+i*dx, y=safe(customFn,x);
+      if(isNaN(y)){ctx.moveTo(toX(x),toY(0));continue;}
+      ctx.lineTo(toX(x),toY(y));
+    }
+    ctx.lineTo(toX(br),toY(0)); ctx.closePath();
+    ctx.fillStyle='rgba(31,109,200,0.15)'; ctx.fill();
+  }
+
+  drawCurve(ctx,customFn,xMin,xMax,toX,toY,'#1f6dc8');
+
+  if(mx!==null){
+    const x=mx;
+    const fx=safe(customFn,x);
+    const dfx=derivative(customFn,x);
+    if(!isNaN(fx)&&!isNaN(dfx)){
+      const tlen=(xMax-xMin)*0.12;
+      ctx.strokeStyle='#c84b1f'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(toX(x-tlen),toY(fx+dfx*(-tlen))); ctx.lineTo(toX(x+tlen),toY(fx+dfx*tlen)); ctx.stroke();
+      ctx.fillStyle='#c84b1f';
+      ctx.beginPath(); ctx.arc(toX(x),toY(fx),5,0,Math.PI*2); ctx.fill();
+      ctx.font='bold 11px JetBrains Mono,monospace'; ctx.textAlign='left';
+      ctx.fillText(`f'=${dfx.toFixed(2)}`,toX(x)+8,toY(fx)-6);
+      document.getElementById('cX').textContent=x.toFixed(3);
+      document.getElementById('cFx').textContent=fx.toFixed(3);
+      document.getElementById('cDfx').textContent=dfx.toFixed(3);
+    }
+  }
+}
+
+function customMouseMove(e){
+  const canvas=document.getElementById('customCanvas');
+  const rect=canvas.getBoundingClientRect();
+  const xRange=+document.getElementById('cxSlider').value;
+  const pad=40,xMin=-xRange,xMax=xRange;
+  const px=(e.clientX-rect.left)/rect.width*canvas.width;
+  const x=xMin+(px-pad)/(canvas.width-pad*2)*(xMax-xMin);
+  customMouseX=x;
+  const a=+document.getElementById('caSlider').value;
+  const b=+document.getElementById('cbSlider').value;
+  drawCustomFull(x, xRange, a, b);
+}
+function customMouseLeave(){
+  customMouseX=null;
+  const xRange=+document.getElementById('cxSlider').value;
+  const a=+document.getElementById('caSlider').value;
+  const b=+document.getElementById('cbSlider').value;
+  drawCustomFull(null,xRange,a,b);
+  ['cX','cFx','cDfx'].forEach(id=>document.getElementById(id).textContent='—');
+}
+
+// ── ⑥ クイズ ────────────────────────────────
+const QUIZZES=[
+  {q:'f(x)=x³ の微分 f\'(x) はどれ？',opts:['x²','3x²','3x³','x⁴/4'],ans:1,exp:'xⁿの微分は n·xⁿ⁻¹。3·x²=3x² となります。'},
+  {q:'x=2 における f(x)=x² の微分係数 f\'(2) の値は？',opts:['2','4','8','16'],ans:1,exp:'f\'(x)=2x より f\'(2)=2×2=4 です。'},
+  {q:'接線の傾きが 0 になる点について正しいのは？',opts:['関数が 0 になる点','極値（極大・極小）の候補','積分が最大になる点','x=0 の点'],ans:1,exp:'傾き=0 は微分係数=0 を意味し、極大・極小（山・谷）の候補点です（必ずしも極値とは限りません）。'},
+  {q:'∫₀¹ x² dx の値は？',opts:['1/2','1/3','1/4','2/3'],ans:1,exp:'∫x²dx = x³/3+C。[x³/3]₀¹ = 1/3 − 0 = 1/3 です。'},
+  {q:'区分求積法で短冊の数 n を増やすと？',opts:['計算が遅くなるだけで精度は変わらない','近似値が真の積分値に近づく','グラフが変化する','誤差が大きくなる'],ans:1,exp:'n を増やすほど各短冊が細くなり、リーマン和は真の積分値に収束します。'},
+  {q:'f(x)=sin x の積分 ∫sin x dx はどれ？',opts:['cos x + C','-cos x + C','sin x + C','-sin x + C'],ans:1,exp:'sin x の不定積分は −cos x + C です。確認：(−cos x)\' = sin x。'},
+  {q:'速度 v(t) を時刻 a から b まで積分すると何が求まるか？',opts:['加速度','距離（変位）','位置','力'],ans:1,exp:'速度を積分すると移動距離（変位）が求まります。これが積分の物理的な意味です。'}
+];
+
+let qAnswered=[];
+let qScore=0;
+
+function renderQuiz(){
+  qAnswered=Array(QUIZZES.length).fill(false); qScore=0;
+  updateScore();
+  document.getElementById('quizCont').innerHTML=QUIZZES.map((q,i)=>`
+    <div class="quiz-card">
+      <div class="quiz-q">Q${i+1}. ${q.q}</div>
+      ${q.opts.map((o,j)=>`<div class="opt" id="opt-${i}-${j}" onclick="answerQ(${i},${j})">${o}</div>`).join('')}
+      <div class="quiz-fb" id="fb-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function answerQ(qi,choice){
+  if(qAnswered[qi]) return;
+  qAnswered[qi]=true;
+  const q=QUIZZES[qi];
+  q.opts.forEach((_,j)=>{
+    const el=document.getElementById(`opt-${qi}-${j}`);
+    if(j===q.ans) el.classList.add('correct');
+    else if(j===choice) el.classList.add('wrong');
+    el.onclick=null;
+  });
+  const fb=document.getElementById(`fb-${qi}`);
+  const ok=choice===q.ans;
+  if(ok) qScore++;
+  fb.innerHTML=`<span style="color:${ok?'var(--accent3)':'var(--accent)'};font-weight:700">${ok?'✓ 正解！':'✗ 不正解。'}</span> ${q.exp}`;
+  updateScore();
+}
+
+function updateScore(){
+  const done=qAnswered.filter(Boolean).length;
+  document.getElementById('scoreText').textContent=`${qScore} / ${QUIZZES.length}`;
+  document.getElementById('scoreFill').style.width=`${(qScore/QUIZZES.length)*100}%`;
+}
+
+function resetQuiz(){ renderQuiz(); }
+
+// ── 初期化 ──────────────────────────────────
+window.addEventListener('load',()=>{
+  drawDiff();
+  renderQuiz();
+});
+window.addEventListener('resize',()=>{
+  const vis=document.querySelector('.section.visible');
+  if(!vis) return;
+  if(vis.id==='diff') drawDiff(diffMouseX);
+  if(vis.id==='integral') updateIntegral();
+  if(vis.id==='riemann') updateRiemann();
+  if(vis.id==='custom') updateCustom();
+});
+</script>
+</body>
+</html>
